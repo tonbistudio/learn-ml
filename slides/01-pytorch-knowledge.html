@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Episode 1: PyTorch</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Instrument+Serif:ital@0;1&family=Satoshi:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0c;
+    --surface: #121215;
+    --surface-2: #1a1a1f;
+    --border: #2a2a30;
+    --text: #e8e6e3;
+    --text-dim: #8a8a95;
+    --accent: #ff6b35;
+    --accent-glow: #ff6b3522;
+    --blue: #4ea8de;
+    --green: #66d9a0;
+    --purple: #b388ff;
+    --yellow: #ffd166;
+    --red: #ff6b6b;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Satoshi', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { font-size: 18px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── Slide Container ── */
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5vh 8vw;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(12px);
+    will-change: opacity, transform;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  /* ── Background Textures ── */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 20%, #ff6b3506 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 80%, #4ea8de04 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .grid-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  /* ── Typography ── */
+  .slide-number {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    line-height: 1.05;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 1.8rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 em { color: var(--accent); font-style: italic; }
+
+  h3 {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+  }
+
+  p, li {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+    max-width: 52ch;
+  }
+
+  p strong, li strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .lead {
+    font-size: 1.35rem;
+    color: var(--text);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 48ch;
+  }
+
+  /* ── Code Blocks ── */
+  code, .code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--surface-2);
+    padding: 0.15em 0.45em;
+    border-radius: 4px;
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    line-height: 1.8;
+    overflow-x: auto;
+    margin-top: 1rem;
+    position: relative;
+  }
+
+  .code-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+
+  .code-block .kw { color: var(--purple); }
+  .code-block .fn { color: var(--blue); }
+  .code-block .str { color: var(--green); }
+  .code-block .num { color: var(--yellow); }
+  .code-block .cm { color: var(--text-dim); font-style: italic; }
+  .code-block .op { color: var(--text-dim); }
+
+  /* ── Cards & Layouts ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+  }
+
+  .card.accent::before { background: var(--accent); }
+  .card.blue::before { background: var(--blue); }
+  .card.green::before { background: var(--green); }
+  .card.purple::before { background: var(--purple); }
+  .card.yellow::before { background: var(--yellow); }
+  .card.red::before { background: var(--red); }
+
+  .card h3 {
+    font-size: 0.85rem;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.1em;
+  }
+
+  .card.accent h3 { color: var(--accent); }
+  .card.blue h3 { color: var(--blue); }
+  .card.green h3 { color: var(--green); }
+  .card.purple h3 { color: var(--purple); }
+  .card.yellow h3 { color: var(--yellow); }
+  .card.red h3 { color: var(--red); }
+
+  .card p, .card li {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .card ul { list-style: none; padding: 0; }
+  .card li { padding: 0.3rem 0; }
+  .card li::before {
+    content: '→';
+    margin-right: 0.6rem;
+    opacity: 0.4;
+  }
+
+  /* ── Diagram Boxes ── */
+  .diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+  }
+
+  .diagram-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--text);
+    position: relative;
+  }
+
+  .diagram-box.highlight {
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .diagram-arrow {
+    font-size: 1.4rem;
+    color: var(--text-dim);
+    padding: 0 0.8rem;
+    user-select: none;
+  }
+
+  .diagram-box small {
+    display: block;
+    font-family: var(--font-body);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    margin-top: 0.3rem;
+  }
+
+  /* ── Visual: Tensor Visualization ── */
+  .tensor-vis {
+    display: flex;
+    gap: 3rem;
+    align-items: flex-end;
+    margin: 2rem 0;
+  }
+
+  .tensor-item {
+    text-align: center;
+  }
+
+  .tensor-item .label {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .tensor-item .shape {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    margin-top: 0.5rem;
+  }
+
+  .scalar {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 6px;
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--bg);
+  }
+
+  .vector {
+    display: flex; gap: 4px;
+    margin: 0 auto;
+  }
+
+  .vector .cell {
+    width: 36px; height: 36px;
+    background: var(--blue);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--bg);
+  }
+
+  .matrix {
+    display: grid;
+    grid-template-columns: repeat(3, 36px);
+    gap: 4px;
+    margin: 0 auto;
+    width: fit-content;
+  }
+
+  .matrix .cell {
+    width: 36px; height: 36px;
+    background: var(--green);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--bg);
+  }
+
+  .cube-wrap {
+    position: relative;
+    width: 120px; height: 100px;
+    margin: 0 auto;
+  }
+
+  .cube-layer {
+    position: absolute;
+    display: grid;
+    grid-template-columns: repeat(3, 28px);
+    gap: 3px;
+    width: fit-content;
+  }
+
+  .cube-layer:nth-child(1) { top: 0; left: 24px; opacity: 0.35; }
+  .cube-layer:nth-child(2) { top: 12px; left: 12px; opacity: 0.6; }
+  .cube-layer:nth-child(3) { top: 24px; left: 0; opacity: 1; }
+
+  .cube-layer .cell {
+    width: 28px; height: 28px;
+    background: var(--purple);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 500;
+    color: var(--bg);
+  }
+
+  /* ── Training Loop Visual ── */
+  .loop-steps {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    margin: 1.5rem 0;
+  }
+
+  .loop-step {
+    flex: 1;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative;
+    text-align: center;
+  }
+
+  .loop-step:first-child { border-radius: 10px 0 0 10px; }
+  .loop-step:last-child { border-radius: 0 10px 10px 0; }
+
+  .loop-step .step-num {
+    font-family: var(--font-mono);
+    font-size: 2rem;
+    font-weight: 700;
+    opacity: 0.15;
+    position: absolute;
+    top: 0.6rem; right: 0.8rem;
+  }
+
+  .loop-step .step-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+
+  .loop-step .step-desc {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.45;
+  }
+
+  .loop-step.s1 { border-bottom: 3px solid var(--blue); }
+  .loop-step.s1 .step-title { color: var(--blue); }
+  .loop-step.s2 { border-bottom: 3px solid var(--red); }
+  .loop-step.s2 .step-title { color: var(--red); }
+  .loop-step.s3 { border-bottom: 3px solid var(--purple); }
+  .loop-step.s3 .step-title { color: var(--purple); }
+  .loop-step.s4 { border-bottom: 3px solid var(--green); }
+  .loop-step.s4 .step-title { color: var(--green); }
+
+  .loop-arrow {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 0.1rem;
+  }
+
+  /* ── Gotcha Cards ── */
+  .gotcha {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 0 10px 10px 0;
+    padding: 1.3rem 1.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .gotcha .gotcha-title {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--red);
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+  }
+
+  .gotcha .gotcha-fix {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .gotcha .gotcha-fix strong { color: var(--green); }
+
+  /* ── Progress Bar ── */
+  .progress {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--surface-2);
+    z-index: 100;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  /* ── Navigation ── */
+  .nav {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 2rem;
+    display: flex;
+    gap: 0.8rem;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+  }
+
+  .nav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 1.8rem;
+    left: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    z-index: 100;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Title Slide Special ── */
+  .title-slide {
+    justify-content: flex-end;
+    padding-bottom: 12vh;
+  }
+
+  .title-slide h1 {
+    font-size: 7rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .title-slide .subtitle {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .title-slide .ep-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+  }
+
+  .title-glow {
+    position: absolute;
+    top: 20%;
+    right: 10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  /* ── Highlight list ── */
+  .hl-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .hl-list li {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .hl-list li:last-child { border-bottom: none; }
+
+  .hl-list .bullet {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  /* ── GPU Visual ── */
+  .gpu-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin: 1.5rem 0;
+  }
+
+  .gpu-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .gpu-box h4 {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+
+  .core-grid {
+    display: grid;
+    gap: 3px;
+    margin: 0 auto 0.8rem;
+    width: fit-content;
+  }
+
+  .core-grid.cpu { grid-template-columns: repeat(4, 22px); }
+  .core-grid.gpu { grid-template-columns: repeat(12, 12px); }
+
+  .core {
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+
+  .core-grid.cpu .core {
+    width: 22px;
+    background: var(--blue);
+  }
+
+  .core-grid.gpu .core {
+    width: 12px;
+    background: var(--green);
+    opacity: 0.8;
+  }
+
+  .core-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  /* ── Analogy callout ── */
+  .analogy {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8rem 2rem;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .analogy::before {
+    content: '💡';
+    position: absolute;
+    top: -0.7rem;
+    left: 1.2rem;
+    font-size: 1.2rem;
+    background: var(--bg);
+    padding: 0 0.4rem;
+  }
+
+  .analogy p {
+    color: var(--text);
+    font-size: 1.05rem;
+    font-style: italic;
+    max-width: 60ch;
+  }
+
+  /* ── Section divider slide ── */
+  .section-slide {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-slide h2 {
+    font-size: 3.8rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-slide .section-sub {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ── Mountain / landscape ── */
+  .mountain-icon {
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+    display: block;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: 0.3em;
+  }
+
+  /* ── Repeat arrow ── */
+  .repeat-banner {
+    margin-top: 1rem;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    padding: 0.8rem;
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    opacity: 0.7;
+  }
+
+  /* ── Inline color dot ── */
+  .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .dot.blue { background: var(--blue); }
+  .dot.green { background: var(--green); }
+  .dot.accent { background: var(--accent); }
+  .dot.purple { background: var(--purple); }
+  .dot.yellow { background: var(--yellow); }
+  .dot.red { background: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- ═══════════════ SLIDE 1: TITLE ═══════════════ -->
+  <div class="slide title-slide grid-bg active" data-slide="0">
+    <div class="title-glow"></div>
+    <span class="ep-num">Episode 01 — The Knowledge</span>
+    <h1><em>PyTorch</em></h1>
+    <p class="subtitle">The framework that powers modern machine learning</p>
+  </div>
+
+  <!-- ═══════════════ SLIDE 2: WHAT IS PYTORCH ═══════════════ -->
+  <div class="slide" data-slide="1">
+    <span class="slide-number">01 / What It Is</span>
+    <h2>What is <em>PyTorch?</em></h2>
+    <p class="lead" style="margin-bottom: 2rem;">
+      PyTorch is a <strong>framework</strong> — a collection of pre-built tools and functions — for building and training neural networks: programs that learn patterns from data.
+    </p>
+    <ul class="hl-list" style="max-width: 52ch;">
+      <li>
+        <span class="bullet">01</span>
+        <p>Used by most researchers and increasingly in production apps</p>
+      </li>
+      <li>
+        <span class="bullet">02</span>
+        <p>The main alternative was TensorFlow (Google) — PyTorch won the ecosystem war</p>
+      </li>
+      <li>
+        <span class="bullet">03</span>
+        <p>Python-based, so it fits naturally into data science workflows</p>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════ SLIDE 3: SECTION — TENSORS ═══════════════ -->
+  <div class="slide section-slide" data-slide="2">
+    <span class="mountain-icon">▲ ▲ ▲</span>
+    <span class="section-sub">Core Concept 1</span>
+    <h2><em>Tensors</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 4: TENSORS EXPLAINED ═══════════════ -->
+  <div class="slide" data-slide="3">
+    <span class="slide-number">02 / Tensors</span>
+    <h2>Numbers in <em>boxes</em></h2>
+    <p class="lead" style="margin-bottom: 1.5rem;">
+      A tensor is just a <strong>container of numbers</strong> arranged in a grid. More dimensions = more axes in the grid. That's it.
+    </p>
+    <div class="tensor-vis">
+      <div class="tensor-item">
+        <div class="label">Scalar</div>
+        <div class="scalar">5</div>
+        <div class="shape">0 dimensions</div>
+      </div>
+      <div class="tensor-item">
+        <div class="label">Vector</div>
+        <div class="vector">
+          <div class="cell">3</div>
+          <div class="cell">7</div>
+          <div class="cell">1</div>
+          <div class="cell">4</div>
+        </div>
+        <div class="shape">1 dimension — shape: [4]</div>
+      </div>
+      <div class="tensor-item">
+        <div class="label">Matrix</div>
+        <div class="matrix">
+          <div class="cell">2</div><div class="cell">8</div><div class="cell">1</div>
+          <div class="cell">5</div><div class="cell">3</div><div class="cell">9</div>
+          <div class="cell">4</div><div class="cell">6</div><div class="cell">7</div>
+        </div>
+        <div class="shape">2 dimensions — shape: [3, 3]</div>
+      </div>
+      <div class="tensor-item">
+        <div class="label">3D Tensor</div>
+        <div class="cube-wrap">
+          <div class="cube-layer">
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+          <div class="cube-layer">
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+          <div class="cube-layer">
+            <div class="cell">1</div><div class="cell">5</div><div class="cell">3</div>
+            <div class="cell">7</div><div class="cell">2</div><div class="cell">8</div>
+            <div class="cell">4</div><div class="cell">9</div><div class="cell">6</div>
+          </div>
+        </div>
+        <div class="shape">3 dimensions — shape: [3, 3, 3]</div>
+      </div>
+    </div>
+    <div class="analogy">
+      <p>Think of it like a spreadsheet: a single cell is a scalar, a row is a vector, the whole sheet is a matrix, and a workbook with multiple sheets is a 3D tensor.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 5: TENSOR PROPERTIES ═══════════════ -->
+  <div class="slide" data-slide="4">
+    <span class="slide-number">02 / Tensors</span>
+    <h2>Every tensor has <em>three properties</em></h2>
+    <div class="three-col" style="margin-top: 1rem;">
+      <div class="card accent">
+        <h3>Shape</h3>
+        <p>The <strong>size along each dimension</strong> — how many rows, columns, layers, etc.</p>
+        <div class="code-block" style="margin-top: 1rem;">
+          <span class="cm"># A table with 3 rows and 4 columns</span><br>
+          x.<span class="fn">shape</span> <span class="op">→</span> [<span class="num">3</span>, <span class="num">4</span>]
+        </div>
+      </div>
+      <div class="card blue">
+        <h3>Dtype</h3>
+        <p>The <strong>type of number</strong> stored — whole numbers, decimals, or decimals with fewer digits (which use less memory).</p>
+        <div class="code-block" style="margin-top: 1rem;">
+          <span class="fn">float32</span> <span class="cm"># standard decimal</span><br>
+          <span class="fn">float16</span> <span class="cm"># half-precision</span><br>
+          <span class="fn">int64</span>&nbsp;&nbsp; <span class="cm"># whole number</span>
+        </div>
+      </div>
+      <div class="card green">
+        <h3>Device</h3>
+        <p><strong>Where the tensor lives</strong> in the computer — on the CPU (main processor) or on the GPU (graphics card).</p>
+        <div class="code-block" style="margin-top: 1rem;">
+          x.<span class="fn">to</span>(<span class="str">"cpu"</span>)<br>
+          x.<span class="fn">to</span>(<span class="str">"cuda"</span>) <span class="cm"># GPU</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 6: WHY GPUs ═══════════════ -->
+  <div class="slide" data-slide="5">
+    <span class="slide-number">02 / Tensors</span>
+    <h2>Why <em>GPUs</em> are faster</h2>
+    <p class="lead" style="margin-bottom: 1.5rem;">
+      A <strong>CPU</strong> has a few very powerful cores that do tasks one-by-one.<br>
+      A <strong>GPU</strong> has thousands of small cores that do many simple tasks at the same time.
+    </p>
+    <div class="gpu-compare">
+      <div class="gpu-box">
+        <h4 style="color: var(--blue);">CPU</h4>
+        <div class="core-grid cpu">
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+        </div>
+        <div class="core-label">8 powerful cores</div>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-dim);">Great at complicated, sequential work</p>
+      </div>
+      <div class="gpu-box" style="border-color: var(--green);">
+        <h4 style="color: var(--green);">GPU</h4>
+        <div class="core-grid gpu">
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+          <div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div><div class="core"></div>
+        </div>
+        <div class="core-label">Thousands of small cores</div>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-dim);">Great at simple math on huge arrays of numbers</p>
+      </div>
+    </div>
+    <div class="analogy">
+      <p>ML training is mostly multiplying enormous grids of numbers together — exactly the kind of simple, repetitive math that thousands of GPU cores can split up and do all at once.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 7: SECTION — AUTOGRAD ═══════════════ -->
+  <div class="slide section-slide" data-slide="6">
+    <span class="mountain-icon">▲ ▲ ▲</span>
+    <span class="section-sub">Core Concept 2</span>
+    <h2><em>Autograd</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 8: AUTOGRAD EXPLAINED ═══════════════ -->
+  <div class="slide" data-slide="7">
+    <span class="slide-number">03 / Autograd</span>
+    <h2>How models <em>learn</em></h2>
+    <div class="two-col">
+      <div>
+        <p class="lead" style="margin-bottom: 1.5rem;">
+          A neural network is full of numbers called <strong>weights</strong>. Training means adjusting those weights so the network's predictions get more accurate.
+        </p>
+        <p style="margin-bottom: 1rem;">
+          But <em>which direction</em> should each weight change? And by <em>how much?</em>
+        </p>
+        <p style="margin-bottom: 1rem;">
+          The answer is <strong>gradients</strong> — a gradient is a number that tells you: "if you increase this weight slightly, how much does the error change?"
+        </p>
+        <p>
+          <strong>Autograd</strong> (short for "automatic gradients") is PyTorch's system that computes all of these gradients for you, automatically, no matter how complex your network is.
+        </p>
+      </div>
+      <div>
+        <div class="card accent" style="margin-bottom: 1rem;">
+          <h3>What PyTorch Does</h3>
+          <ul>
+            <li>Records every math operation you do on tensors</li>
+            <li>Builds a behind-the-scenes map of those operations</li>
+            <li>When you call <code>.backward()</code>, it walks backwards through that map and computes every gradient</li>
+          </ul>
+        </div>
+        <div class="analogy" style="margin: 0;">
+          <p>Imagine hiking blindfolded on a hilly landscape. The gradient is like feeling the slope under your feet — it tells you which direction is downhill so you can walk toward the lowest valley (the smallest error).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 9: GRADIENT INTUITION ═══════════════ -->
+  <div class="slide" data-slide="8">
+    <span class="slide-number">03 / Autograd</span>
+    <h2>Gradients <em>point uphill</em></h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">
+          The gradient tells you the direction of <strong>steepest increase</strong> in error. To reduce error, you go the <strong>opposite</strong> direction.
+        </p>
+        <div class="card blue" style="margin-bottom: 1rem;">
+          <h3>Learning Rate</h3>
+          <p>Controls <strong>how big a step</strong> you take each time you adjust the weights.</p>
+          <ul>
+            <li><strong style="color:var(--red);">Too large</strong> — you overshoot the sweet spot and bounce around</li>
+            <li><strong style="color:var(--yellow);">Too small</strong> — you inch forward so slowly training takes forever</li>
+            <li><strong style="color:var(--green);">Just right</strong> — you smoothly converge toward the best weights</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center;">
+        <svg viewBox="0 0 320 220" width="100%" style="max-width: 380px;">
+          <!-- Curve (loss landscape) -->
+          <path d="M 20 40 Q 60 180, 100 120 Q 130 70, 160 90 Q 190 110, 210 60 Q 240 10, 270 50 Q 290 70, 310 35" fill="none" stroke="#2a2a30" stroke-width="2.5"/>
+          <path d="M 20 40 Q 60 180, 100 120 Q 130 70, 160 90 Q 190 110, 210 60 Q 240 10, 270 50 Q 290 70, 310 35" fill="url(#curve-fill)" opacity="0.15"/>
+          <defs>
+            <linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff6b35"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </linearGradient>
+          </defs>
+          <!-- Labels -->
+          <text x="160" y="210" fill="#8a8a95" font-family="Satoshi, sans-serif" font-size="11" text-anchor="middle">weight value →</text>
+          <text x="12" y="130" fill="#8a8a95" font-family="Satoshi, sans-serif" font-size="11" text-anchor="middle" transform="rotate(-90, 12, 130)">error ↑</text>
+          <!-- Ball rolling down -->
+          <circle cx="100" cy="118" r="7" fill="#ff6b35"/>
+          <!-- Arrow showing gradient direction (uphill) -->
+          <line x1="100" y1="115" x2="68" y2="148" stroke="#ff6b6b" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <text x="48" y="162" fill="#ff6b6b" font-family="JetBrains Mono, monospace" font-size="9">gradient</text>
+          <!-- Arrow showing step direction (downhill) -->
+          <line x1="105" y1="115" x2="138" y2="88" stroke="#66d9a0" stroke-width="2"/>
+          <polygon points="138,88 130,93 133,84" fill="#66d9a0"/>
+          <text x="142" y="82" fill="#66d9a0" font-family="JetBrains Mono, monospace" font-size="9">step</text>
+          <!-- Minimum -->
+          <circle cx="245" cy="16" r="5" fill="none" stroke="#4ea8de" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <text x="245" y="8" fill="#4ea8de" font-family="JetBrains Mono, monospace" font-size="8" text-anchor="middle">goal</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 10: SECTION — TRAINING LOOP ═══════════════ -->
+  <div class="slide section-slide" data-slide="9">
+    <span class="mountain-icon">▲ ▲ ▲</span>
+    <span class="section-sub">Core Concept 3</span>
+    <h2>The <em>Training Loop</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 11: TRAINING LOOP ═══════════════ -->
+  <div class="slide" data-slide="10">
+    <span class="slide-number">04 / Training Loop</span>
+    <h2>Four steps, <em>repeated</em></h2>
+    <p style="margin-bottom: 1.5rem;">Every neural network learns through the same cycle. Each pass through this loop makes the model a little more accurate.</p>
+    <div class="loop-steps">
+      <div class="loop-step s1">
+        <span class="step-num">1</span>
+        <div class="step-title">Forward Pass</div>
+        <div class="step-desc">Feed your data into the model. It makes a prediction based on its current weights.</div>
+      </div>
+      <span class="loop-arrow">→</span>
+      <div class="loop-step s2">
+        <span class="step-num">2</span>
+        <div class="step-title">Loss Calculation</div>
+        <div class="step-desc">Compare the prediction to the correct answer. The <strong>loss</strong> is a single number measuring how wrong the model was.</div>
+      </div>
+      <span class="loop-arrow">→</span>
+      <div class="loop-step s3">
+        <span class="step-num">3</span>
+        <div class="step-title">Backward Pass</div>
+        <div class="step-desc">Autograd computes the gradient of every weight — how each one contributed to the error.</div>
+      </div>
+      <span class="loop-arrow">→</span>
+      <div class="loop-step s4">
+        <span class="step-num">4</span>
+        <div class="step-title">Optimizer Step</div>
+        <div class="step-desc">Adjust every weight in the opposite direction of its gradient, by a small amount (the learning rate).</div>
+      </div>
+    </div>
+    <div class="repeat-banner">↻ &nbsp;Repeat for thousands of iterations until the loss is small enough</div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 12: TRAINING LOOP CODE ═══════════════ -->
+  <div class="slide" data-slide="11">
+    <span class="slide-number">04 / Training Loop</span>
+    <h2>In <em>code</em></h2>
+    <div class="two-col">
+      <div class="code-block" style="font-size: 0.84rem; line-height: 2;">
+        <span class="kw">for</span> batch <span class="kw">in</span> data_loader:
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 1. Forward pass</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;prediction = <span class="fn">model</span>(batch)
+        <br>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 2. How wrong were we?</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;loss = <span class="fn">loss_fn</span>(prediction, answer)
+        <br>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 3. Compute gradients</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;loss.<span class="fn">backward</span>()
+        <br>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 4. Update weights</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;optimizer.<span class="fn">step</span>()
+        <br>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Reset gradients for next round</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;optimizer.<span class="fn">zero_grad</span>()
+      </div>
+      <div>
+        <div class="card blue" style="margin-bottom: 1rem;">
+          <h3>What Each Line Does</h3>
+          <ul>
+            <li><code>model(batch)</code> — runs the forward pass, producing predictions</li>
+            <li><code>loss_fn(...)</code> — measures the error as a single number</li>
+            <li><code>.backward()</code> — tells autograd to compute all gradients</li>
+            <li><code>.step()</code> — adjusts weights using those gradients</li>
+            <li><code>.zero_grad()</code> — clears old gradients so they don't pile up from the previous round</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 13: SECTION — nn.Module ═══════════════ -->
+  <div class="slide section-slide" data-slide="12">
+    <span class="mountain-icon">▲ ▲ ▲</span>
+    <span class="section-sub">Core Concept 4</span>
+    <h2><em>nn.Module</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 14: nn.Module ═══════════════ -->
+  <div class="slide" data-slide="13">
+    <span class="slide-number">05 / nn.Module</span>
+    <h2>The <em>building block</em> for every model</h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">
+          <code>nn.Module</code> is the base template that every neural network component in PyTorch is built from. When you create a model, you're defining a class that inherits from it.
+        </p>
+        <p style="margin-bottom: 1.5rem;">It gives you two things:</p>
+        <div class="card green" style="margin-bottom: 1rem;">
+          <h3>Parameters</h3>
+          <p>The weights that live inside the model — the numbers that get adjusted during training. <code>nn.Module</code> keeps track of all of them automatically.</p>
+        </div>
+        <div class="card purple">
+          <h3>forward()</h3>
+          <p>A method you write that defines <strong>what happens when data passes through</strong> this component — which math operations to run, in what order.</p>
+        </div>
+      </div>
+      <div class="code-block" style="font-size: 0.82rem; line-height: 1.9;">
+        <span class="kw">class</span> <span class="fn">PricePredictor</span>(nn.Module):
+        <br>
+        <br>&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;super().__init__()
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Define layers (contain weights)</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;self.layer1 = nn.<span class="fn">Linear</span>(<span class="num">10</span>, <span class="num">64</span>)
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;self.layer2 = nn.<span class="fn">Linear</span>(<span class="num">64</span>, <span class="num">1</span>)
+        <br>
+        <br>&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">forward</span>(self, x):
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Define the data flow</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;x = self.layer1(x)
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;x = <span class="fn">F.relu</span>(x) <span class="cm"># activation</span>
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;x = self.layer2(x)
+        <br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> x
+      </div>
+    </div>
+    <div class="analogy" style="margin-top: 1.5rem;">
+      <p><code>nn.Linear(10, 64)</code> is a layer that takes 10 input numbers and produces 64 output numbers. <code>F.relu</code> is an activation function — it zeroes out any negative values, which helps the network learn non-obvious patterns. Without it, stacking layers would be no better than a single layer.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 15: SECTION — DataLoader ═══════════════ -->
+  <div class="slide section-slide" data-slide="14">
+    <span class="mountain-icon">▲ ▲ ▲</span>
+    <span class="section-sub">Core Concept 5</span>
+    <h2><em>DataLoader</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 16: DataLoader ═══════════════ -->
+  <div class="slide" data-slide="15">
+    <span class="slide-number">06 / DataLoader</span>
+    <h2>Feeding data in <em>batches</em></h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">
+          You rarely send your entire dataset through the model at once — you'd run out of memory. Instead, you split it into smaller groups called <strong>batches</strong>.
+        </p>
+        <p style="margin-bottom: 1.5rem;">
+          The <code>DataLoader</code> handles this automatically: it divides your data into batches, shuffles the order each time (so the model doesn't memorize the sequence), and loads data in parallel to keep the GPU busy.
+        </p>
+        <div class="code-block" style="font-size: 0.84rem; line-height: 1.9;">
+          loader = <span class="fn">DataLoader</span>(<br>
+          &nbsp;&nbsp;dataset,<br>
+          &nbsp;&nbsp;batch_size=<span class="num">32</span>,&nbsp;&nbsp;&nbsp;<span class="cm"># 32 samples at a time</span><br>
+          &nbsp;&nbsp;shuffle=<span class="num">True</span>,&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># randomize order</span><br>
+          &nbsp;&nbsp;num_workers=<span class="num">4</span>,&nbsp;&nbsp;<span class="cm"># load in parallel</span><br>
+          )
+        </div>
+      </div>
+      <div>
+        <div class="card yellow">
+          <h3>Why Batch Size Matters</h3>
+          <ul>
+            <li><strong style="color:var(--text);">Memory</strong> — larger batches need more GPU memory</li>
+            <li><strong style="color:var(--text);">Gradient quality</strong> — larger batches give a more stable estimate of the right direction to adjust weights</li>
+            <li><strong style="color:var(--text);">Generalization</strong> — smaller batches add useful randomness ("noise") that can help the model learn patterns that work on new data, not just the training data</li>
+            <li><strong style="color:var(--text);">Speed</strong> — larger batches use the GPU more efficiently, up to a point</li>
+          </ul>
+        </div>
+        <div class="analogy" style="margin-top: 1rem;">
+          <p>Common batch sizes: 16, 32, 64, 128. You usually pick the largest one that fits in your GPU's memory.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 17: SECTION — GOTCHAS ═══════════════ -->
+  <div class="slide section-slide" data-slide="16">
+    <span class="mountain-icon">▲ ▲ ▲</span>
+    <span class="section-sub">Watch Out</span>
+    <h2>Common <em>Gotchas</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 18: GOTCHAS ═══════════════ -->
+  <div class="slide" data-slide="17">
+    <span class="slide-number">07 / Gotchas</span>
+    <h2>Three mistakes <em>everyone</em> makes</h2>
+    <div style="max-width: 700px; margin-top: 0.5rem;">
+      <div class="gotcha">
+        <div class="gotcha-title">Forgetting .zero_grad()</div>
+        <div class="gotcha-fix">
+          PyTorch <strong>adds</strong> new gradients to old ones by default — it doesn't replace them. If you forget to clear them, gradients pile up from previous rounds and your weights get nonsensical updates.
+          <br><strong>Fix: always call <code style="color:var(--green);">optimizer.zero_grad()</code> before <code>loss.backward()</code></strong>
+        </div>
+      </div>
+      <div class="gotcha">
+        <div class="gotcha-title">Device mismatch</div>
+        <div class="gotcha-fix">
+          If your model lives on the GPU but your data is still on the CPU (or vice versa), PyTorch will throw an error. Every tensor involved in a computation must be on the <strong>same device</strong>.
+          <br><strong>Fix: move both to the same place with <code style="color:var(--green);">.to(device)</code></strong>
+        </div>
+      </div>
+      <div class="gotcha">
+        <div class="gotcha-title">Forgetting .train() vs .eval()</div>
+        <div class="gotcha-fix">
+          Some layers behave differently during training vs. when you're just making predictions. For example, <strong>dropout</strong> (which randomly disables parts of the network to prevent memorization) is active during training but should be off during evaluation.
+          <br><strong>Fix: call <code style="color:var(--green);">model.train()</code> before training and <code style="color:var(--green);">model.eval()</code> before predicting</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 19: RECAP ═══════════════ -->
+  <div class="slide" data-slide="18">
+    <span class="slide-number">Recap</span>
+    <h2>The five things to <em>remember</em></h2>
+    <div style="max-width: 640px; margin-top: 0.5rem;">
+      <ul class="hl-list">
+        <li>
+          <span class="bullet"><span class="dot accent"></span>01</span>
+          <p><strong>Tensors</strong> are containers of numbers arranged in grids — they live on a device (CPU or GPU) and have a shape and number type.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot blue"></span>02</span>
+          <p><strong>Autograd</strong> automatically computes gradients — numbers that tell you how to adjust each weight to reduce error.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot green"></span>03</span>
+          <p><strong>The training loop</strong> is four steps on repeat: predict → measure error → compute gradients → update weights.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot purple"></span>04</span>
+          <p><strong>nn.Module</strong> is the template for every model component — it holds weights and defines what happens when data flows through.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot yellow"></span>05</span>
+          <p><strong>DataLoader</strong> splits data into batches, shuffles them, and feeds them to the model efficiently.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── Progress Bar ── -->
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- ── Navigation ── -->
+<div class="slide-counter"><span id="currentSlide">01</span> / <span id="totalSlides">19</span></div>
+<div class="nav">
+  <button class="nav-btn" onclick="navigate(-1)" aria-label="Previous slide">←</button>
+  <button class="nav-btn" onclick="navigate(1)" aria-label="Next slide">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  document.getElementById('totalSlides', total);
+
+  function showSlide(index) {
+    slides.forEach(s => s.classList.remove('active'));
+    slides[index].classList.add('active');
+    document.getElementById('currentSlide').textContent = String(index + 1).padStart(2, '0');
+    document.getElementById('totalSlides').textContent = String(total).padStart(2, '0');
+    document.getElementById('progressBar').style.width = ((index + 1) / total * 100) + '%';
+  }
+
+  function navigate(dir) {
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    showSlide(current);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); navigate(-1); }
+    if (e.key === 'Home') { e.preventDefault(); current = 0; showSlide(0); }
+    if (e.key === 'End') { e.preventDefault(); current = total - 1; showSlide(current); }
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+
+  showSlide(0);
+</script>
+
+</body>
+</html>

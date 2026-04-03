@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Episode 2: Transformers</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Instrument+Serif:ital@0;1&family=Satoshi:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0c;
+    --surface: #121215;
+    --surface-2: #1a1a1f;
+    --border: #2a2a30;
+    --text: #e8e6e3;
+    --text-dim: #8a8a95;
+    --accent: #ff6b35;
+    --accent-glow: #ff6b3522;
+    --blue: #4ea8de;
+    --green: #66d9a0;
+    --purple: #b388ff;
+    --yellow: #ffd166;
+    --red: #ff6b6b;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Satoshi', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { font-size: 18px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .deck { position: relative; width: 100vw; height: 100vh; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4vh 4vw 6vh;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(12px);
+    will-change: opacity, transform;
+  }
+
+  .slide.active { opacity: 1; visibility: visible; transform: translateY(0); }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 20%, #ff6b3506 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 80%, #4ea8de04 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .grid-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  /* ── Typography ── */
+  .slide-number {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    line-height: 1.05;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 em { color: var(--accent); font-style: italic; }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 1.8rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 em { color: var(--accent); font-style: italic; }
+
+  h3 {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+  }
+
+  p, li {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+  }
+
+  p strong, li strong { color: var(--text); font-weight: 600; }
+
+  .lead {
+    font-size: 1.35rem;
+    color: var(--text);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--surface-2);
+    padding: 0.15em 0.45em;
+    border-radius: 4px;
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  /* ── Title Slide ── */
+  .title-slide {
+    justify-content: flex-end;
+    padding-bottom: 12vh;
+  }
+
+  .title-slide h1 { font-size: 7rem; margin-bottom: 0.5rem; }
+
+  .title-slide .subtitle {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .title-slide .ep-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+  }
+
+  .title-glow {
+    position: absolute;
+    top: 20%;
+    right: 10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  /* ── Section Divider ── */
+  .section-slide {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-slide h2 { font-size: 3.8rem; margin-bottom: 0.5rem; }
+
+  .section-slide .section-sub {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .mountain-icon {
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+    display: block;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: 0.3em;
+  }
+
+  /* ── Layouts ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+  }
+
+  .card.accent::before { background: var(--accent); }
+  .card.blue::before { background: var(--blue); }
+  .card.green::before { background: var(--green); }
+  .card.purple::before { background: var(--purple); }
+  .card.yellow::before { background: var(--yellow); }
+  .card.red::before { background: var(--red); }
+
+  .card h3 { font-size: 0.85rem; margin-bottom: 0.6rem; letter-spacing: 0.1em; }
+  .card.accent h3 { color: var(--accent); }
+  .card.blue h3 { color: var(--blue); }
+  .card.green h3 { color: var(--green); }
+  .card.purple h3 { color: var(--purple); }
+  .card.yellow h3 { color: var(--yellow); }
+  .card.red h3 { color: var(--red); }
+
+  .card p, .card li { font-size: 1rem; line-height: 1.55; }
+  .card ul { list-style: none; padding: 0; }
+  .card li { padding: 0.3rem 0; }
+  .card li::before { content: '>'; margin-right: 0.6rem; opacity: 0.4; font-family: var(--font-mono); }
+
+  /* ── Highlight List ── */
+  .hl-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .hl-list li {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .hl-list li:last-child { border-bottom: none; }
+
+  .hl-list .bullet {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  /* ── Analogy ── */
+  .analogy {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8rem 2rem;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .analogy::before {
+    content: '\1F4A1';
+    position: absolute;
+    top: -0.7rem;
+    left: 1.2rem;
+    font-size: 1.2rem;
+    background: var(--bg);
+    padding: 0 0.4rem;
+  }
+
+  .analogy p {
+    color: var(--text);
+    font-size: 1.05rem;
+    font-style: italic;
+    max-width: 60ch;
+  }
+
+  /* ── Sentence Highlight ── */
+  .sentence {
+    font-family: var(--font-body);
+    font-size: 1.6rem;
+    font-weight: 300;
+    line-height: 2;
+    margin: 1.5rem 0;
+    color: var(--text-dim);
+  }
+
+  .sentence .word {
+    display: inline-block;
+    padding: 0.1em 0.15em;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .sentence .word.focus {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .sentence .word.link {
+    color: var(--blue);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--blue);
+    text-underline-offset: 4px;
+  }
+
+  .sentence .word.dim {
+    opacity: 0.35;
+  }
+
+  /* ── QKV Visual ── */
+  .qkv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+    margin: 1rem 0;
+  }
+
+  .qkv-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .qkv-box .qkv-letter {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 400;
+    margin-bottom: 0.3rem;
+  }
+
+  .qkv-box .qkv-question {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.05em;
+  }
+
+  .qkv-box p { font-size: 0.92rem; text-align: left; }
+
+  .qkv-box.q { border-bottom: 3px solid var(--accent); }
+  .qkv-box.q .qkv-letter { color: var(--accent); }
+  .qkv-box.q .qkv-question { color: var(--accent); }
+
+  .qkv-box.k { border-bottom: 3px solid var(--blue); }
+  .qkv-box.k .qkv-letter { color: var(--blue); }
+  .qkv-box.k .qkv-question { color: var(--blue); }
+
+  .qkv-box.v { border-bottom: 3px solid var(--green); }
+  .qkv-box.v .qkv-letter { color: var(--green); }
+  .qkv-box.v .qkv-question { color: var(--green); }
+
+  /* ── Attention Flow ── */
+  .attn-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 1.5rem 0;
+  }
+
+  .attn-step {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.3rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .attn-step:first-child { border-radius: 10px 0 0 10px; }
+  .attn-step:last-child { border-radius: 0 10px 10px 0; }
+
+  .attn-step .step-num {
+    font-family: var(--font-mono);
+    font-size: 1.8rem;
+    font-weight: 700;
+    opacity: 0.1;
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
+  }
+
+  .attn-step .step-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+    color: var(--text);
+  }
+
+  .attn-step .step-desc {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .attn-step.s1 { border-bottom: 3px solid var(--accent); }
+  .attn-step.s1 .step-title { color: var(--accent); }
+  .attn-step.s2 { border-bottom: 3px solid var(--blue); }
+  .attn-step.s2 .step-title { color: var(--blue); }
+  .attn-step.s3 { border-bottom: 3px solid var(--yellow); }
+  .attn-step.s3 .step-title { color: var(--yellow); }
+  .attn-step.s4 { border-bottom: 3px solid var(--green); }
+  .attn-step.s4 .step-title { color: var(--green); }
+
+  .attn-arrow {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    padding: 0 0.1rem;
+    flex-shrink: 0;
+  }
+
+  /* ── Multi-head Visual ── */
+  .head-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.8rem;
+    margin: 1rem 0;
+  }
+
+  .head-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .head-box .head-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-bottom: 0.4rem;
+  }
+
+  .head-box .head-label {
+    font-size: 0.85rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .head-box:nth-child(1) { border-bottom: 2px solid var(--accent); }
+  .head-box:nth-child(2) { border-bottom: 2px solid var(--blue); }
+  .head-box:nth-child(3) { border-bottom: 2px solid var(--green); }
+  .head-box:nth-child(4) { border-bottom: 2px solid var(--purple); }
+
+  /* ── Transformer Block Diagram ── */
+  .block-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: 380px;
+    margin: 1rem 0;
+  }
+
+  .block-layer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .block-layer .bl-num {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    width: 1.2rem;
+  }
+
+  .block-layer .bl-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .block-layer .bl-desc {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  .block-layer.attn { border-left: 3px solid var(--accent); }
+  .block-layer.attn .bl-name { color: var(--accent); }
+  .block-layer.norm { border-left: 3px solid var(--blue); }
+  .block-layer.norm .bl-name { color: var(--blue); }
+  .block-layer.ff { border-left: 3px solid var(--green); }
+  .block-layer.ff .bl-name { color: var(--green); }
+
+  .block-arrow {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    padding: 0 0 0 1.5rem;
+  }
+
+  .block-plus {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--purple);
+    padding: 0.1rem 0 0.1rem 1.5rem;
+  }
+
+  /* ── Mask Visual ── */
+  .mask-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 48px);
+    grid-template-rows: repeat(5, 48px);
+    gap: 3px;
+    margin: 0 auto;
+    width: fit-content;
+  }
+
+  .mask-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 500;
+  }
+
+  .mask-cell.can-see {
+    background: var(--green);
+    color: var(--bg);
+  }
+
+  .mask-cell.blocked {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    opacity: 0.4;
+  }
+
+  .mask-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 0.8rem;
+  }
+
+  .mask-header {
+    display: grid;
+    grid-template-columns: repeat(5, 48px);
+    gap: 3px;
+    width: fit-content;
+    margin: 0 auto 0.3rem;
+  }
+
+  .mask-header span {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-dim);
+  }
+
+  .mask-rows {
+    display: flex;
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .mask-row-labels {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 0;
+  }
+
+  .mask-row-labels span {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    padding-right: 0.4rem;
+  }
+
+  /* ── Architecture Compare ── */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.2rem;
+    margin: 1rem 0;
+  }
+
+  .arch-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .arch-box .arch-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .arch-box .arch-type {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.8rem;
+  }
+
+  .arch-box .arch-examples {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .arch-box.enc { border-bottom: 3px solid var(--blue); }
+  .arch-box.enc .arch-name { color: var(--blue); }
+  .arch-box.enc .arch-type { color: var(--blue); }
+
+  .arch-box.dec { border-bottom: 3px solid var(--accent); }
+  .arch-box.dec .arch-name { color: var(--accent); }
+  .arch-box.dec .arch-type { color: var(--accent); }
+
+  .arch-box.both { border-bottom: 3px solid var(--purple); }
+  .arch-box.both .arch-name { color: var(--purple); }
+  .arch-box.both .arch-type { color: var(--purple); }
+
+  /* ── Token Generation Visual ── */
+  .gen-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    max-width: 550px;
+  }
+
+  .gen-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .gen-row .gen-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    width: 4rem;
+    flex-shrink: 0;
+    text-align: right;
+    padding-right: 0.5rem;
+  }
+
+  .gen-token {
+    padding: 0.4rem 0.7rem;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+  }
+
+  .gen-token.existing {
+    background: var(--surface);
+    color: var(--text-dim);
+  }
+
+  .gen-token.new {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+
+  .gen-token.cursor {
+    background: transparent;
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    opacity: 0.6;
+  }
+
+  /* ── Dot ── */
+  .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .dot.blue { background: var(--blue); }
+  .dot.green { background: var(--green); }
+  .dot.accent { background: var(--accent); }
+  .dot.purple { background: var(--purple); }
+  .dot.yellow { background: var(--yellow); }
+
+  /* ── Progress & Nav ── */
+  .progress {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--surface-2);
+    z-index: 100;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 2rem;
+    display: flex;
+    gap: 0.8rem;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+  }
+
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 1.8rem;
+    left: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    z-index: 100;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- ═══════════════ SLIDE 1: TITLE ═══════════════ -->
+  <div class="slide title-slide grid-bg active" data-slide="0">
+    <div class="title-glow"></div>
+    <span class="ep-num">Episode 02 -- The Knowledge</span>
+    <h1><em>Transformers</em></h1>
+    <p class="subtitle">The architecture behind every modern language model</p>
+  </div>
+
+  <!-- ═══════════════ SLIDE 2: WHY THEY MATTER ═══════════════ -->
+  <div class="slide" data-slide="1">
+    <span class="slide-number">01 / Why They Matter</span>
+    <h2>One paper <em>changed everything</em></h2>
+    <div class="two-col">
+      <div>
+        <p class="lead" style="margin-bottom: 1.5rem;">
+          In 2017, a team at Google published <strong>"Attention Is All You Need."</strong> The architecture they introduced -- the transformer -- is the foundation of GPT, Claude, Llama, BERT, and essentially every major AI model today.
+        </p>
+        <p>Before transformers, models processed text <strong>one word at a time</strong>, in order, left to right. This was slow, and the model would start forgetting earlier words by the time it reached the end of a long sentence.</p>
+      </div>
+      <div>
+        <div class="card red" style="margin-bottom: 1rem;">
+          <h3>Before (RNNs / LSTMs)</h3>
+          <ul>
+            <li>Read words one by one, in sequence</li>
+            <li>Slow -- can't process words in parallel</li>
+            <li>Struggle with long text -- early words fade from memory</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <h3>After (Transformers)</h3>
+          <ul>
+            <li>See all words at once</li>
+            <li>Fast -- process the entire input in parallel</li>
+            <li>Every word can directly "look at" any other word</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 3: SECTION -- ATTENTION ═══════════════ -->
+  <div class="slide section-slide" data-slide="2">
+    <span class="mountain-icon">&blacktriangle; &blacktriangle; &blacktriangle;</span>
+    <span class="section-sub">Core Concept 1</span>
+    <h2><em>Attention</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 4: ATTENTION INTUITION ═══════════════ -->
+  <div class="slide" data-slide="3">
+    <span class="slide-number">02 / Attention</span>
+    <h2>Some words <em>matter more</em></h2>
+    <p style="margin-bottom: 1rem;">Read this sentence:</p>
+    <div class="sentence">
+      <span class="word dim">The</span>
+      <span class="word link">cat</span>
+      <span class="word dim">sat</span>
+      <span class="word dim">on</span>
+      <span class="word dim">the</span>
+      <span class="word dim">mat</span>
+      <span class="word dim">because</span>
+      <span class="word focus">it</span>
+      <span class="word dim">was</span>
+      <span class="word dim">tired</span>
+    </div>
+    <p style="margin-bottom: 1.5rem;">
+      What does <strong>"it"</strong> refer to? You instantly know it means <strong>"the cat"</strong> -- not the mat. Your brain figured this out by paying more <em>attention</em> to "cat" than to the other words when reading "it."
+    </p>
+    <p style="margin-bottom: 1.5rem;">
+      <strong>Attention is this same idea, turned into a mechanism.</strong> When the model is processing one word, it looks at all the other words and decides how much each one matters in the current context. Words that are relevant get high attention; irrelevant words get nearly zero.
+    </p>
+    <div class="analogy">
+      <p>Before transformers, models had to pass information word-by-word like a game of telephone. Attention lets every word talk directly to every other word -- no middlemen, no forgetting.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 5: QUERY, KEY, VALUE ═══════════════ -->
+  <div class="slide" data-slide="4">
+    <span class="slide-number">02 / Attention</span>
+    <h2><em>Query, Key, Value</em></h2>
+    <p style="margin-bottom: 1rem;">Attention works through three roles that every word plays simultaneously:</p>
+    <div class="qkv-grid">
+      <div class="qkv-box q">
+        <div class="qkv-letter">Q</div>
+        <div class="qkv-question">"What am I looking for?"</div>
+        <p>When processing the word <strong>"it"</strong>, the query represents what kind of information "it" needs -- it's looking for the noun it refers to.</p>
+      </div>
+      <div class="qkv-box k">
+        <div class="qkv-letter">K</div>
+        <div class="qkv-question">"What do I contain?"</div>
+        <p>Every other word advertises what it is via its key. The key for <strong>"cat"</strong> says "I'm an animal, a noun, the subject of this sentence."</p>
+      </div>
+      <div class="qkv-box v">
+        <div class="qkv-letter">V</div>
+        <div class="qkv-question">"Here's my actual information"</div>
+        <p>Once a match is found, the value carries the actual content. The value of <strong>"cat"</strong> provides its meaning to the word that asked for it.</p>
+      </div>
+    </div>
+    <div class="analogy">
+      <p>Think of a search engine. You type a query ("what is the subject?"). It matches against keys (every word's description of itself). The results you get back are the values (the actual useful information).</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 6: THE MATH ═══════════════ -->
+  <div class="slide" data-slide="5">
+    <span class="slide-number">02 / Attention</span>
+    <h2>How attention <em>computes</em></h2>
+    <p style="margin-bottom: 1rem;">Four steps, no scary formulas:</p>
+    <div class="attn-flow">
+      <div class="attn-step s1">
+        <span class="step-num">1</span>
+        <div class="step-title">Compare</div>
+        <div class="step-desc">Multiply each query against every key. The result is a score: how similar are these two words?</div>
+      </div>
+      <span class="attn-arrow">&rarr;</span>
+      <div class="attn-step s2">
+        <span class="step-num">2</span>
+        <div class="step-title">Scale</div>
+        <div class="step-desc">Divide scores by a number to keep them from getting too large. Prevents one word from dominating.</div>
+      </div>
+      <span class="attn-arrow">&rarr;</span>
+      <div class="attn-step s3">
+        <span class="step-num">3</span>
+        <div class="step-title">Softmax</div>
+        <div class="step-desc">Convert raw scores into percentages that add up to 100%. Now each word has a clear "attention weight."</div>
+      </div>
+      <span class="attn-arrow">&rarr;</span>
+      <div class="attn-step s4">
+        <span class="step-num">4</span>
+        <div class="step-title">Weighted Sum</div>
+        <div class="step-desc">Multiply each word's value by its attention weight. Add them up. The result blends the most relevant words.</div>
+      </div>
+    </div>
+    <p style="margin-top: 1.5rem;">
+      <strong>The output:</strong> for each word, a new representation that contains information from the words that mattered most. "It" now carries information from "cat" because "cat" got the highest attention weight.
+    </p>
+  </div>
+
+  <!-- ═══════════════ SLIDE 7: MULTI-HEAD ═══════════════ -->
+  <div class="slide" data-slide="6">
+    <span class="slide-number">02 / Attention</span>
+    <h2><em>Multi-head</em> attention</h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">
+          One set of Q, K, V can only capture one type of relationship at a time. But words relate to each other in <strong>multiple ways</strong> simultaneously.
+        </p>
+        <p style="margin-bottom: 1.5rem;">
+          Multi-head attention runs <strong>several attention operations in parallel</strong>, each with its own set of learned Q, K, V weights. Each "head" learns to focus on a different kind of relationship.
+        </p>
+        <p>Their outputs are combined at the end, giving the model a rich, multi-faceted understanding of how each word relates to every other word.</p>
+      </div>
+      <div>
+        <div class="head-grid">
+          <div class="head-box">
+            <div class="head-num">HEAD 1</div>
+            <div class="head-label">Tracks which noun a pronoun refers to</div>
+          </div>
+          <div class="head-box">
+            <div class="head-num">HEAD 2</div>
+            <div class="head-label">Tracks which adjective describes which noun</div>
+          </div>
+          <div class="head-box">
+            <div class="head-num">HEAD 3</div>
+            <div class="head-label">Tracks subject-verb relationships</div>
+          </div>
+          <div class="head-box">
+            <div class="head-num">HEAD 4</div>
+            <div class="head-label">Tracks long-range topic connections</div>
+          </div>
+        </div>
+        <p style="margin-top: 1rem; font-size: 0.9rem;">
+          Modern models use <strong>32 to 128 heads</strong>. No one designs what each head learns -- they discover useful patterns on their own during training.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 8: SECTION -- POSITIONAL ENCODING ═══════════════ -->
+  <div class="slide section-slide" data-slide="7">
+    <span class="mountain-icon">&blacktriangle; &blacktriangle; &blacktriangle;</span>
+    <span class="section-sub">Core Concept 2</span>
+    <h2><em>Positional Encoding</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 9: WHY POSITION MATTERS ═══════════════ -->
+  <div class="slide" data-slide="8">
+    <span class="slide-number">03 / Position</span>
+    <h2>Order <em>matters</em></h2>
+    <div class="two-col">
+      <div>
+        <p class="lead" style="margin-bottom: 1.5rem;">
+          Attention treats all words equally -- it has <strong>no idea which word comes first, second, or last</strong>. It just sees a bag of words.
+        </p>
+        <p style="margin-bottom: 1rem;">But word order changes meaning completely:</p>
+        <div class="sentence" style="font-size: 1.3rem;">
+          <span class="word" style="color:var(--blue);">Dog</span>
+          <span class="word dim">bites</span>
+          <span class="word" style="color:var(--accent);">man</span>
+        </div>
+        <div class="sentence" style="font-size: 1.3rem; margin-top: 0;">
+          <span class="word" style="color:var(--accent);">Man</span>
+          <span class="word dim">bites</span>
+          <span class="word" style="color:var(--blue);">dog</span>
+        </div>
+        <p>Same words, completely different meaning. Without position information, the model can't tell these apart.</p>
+      </div>
+      <div>
+        <div class="card purple">
+          <h3>The Solution</h3>
+          <p style="margin-bottom: 0.8rem;"><strong>Positional encoding</strong> adds a unique pattern of numbers to each word based on its position in the sequence. Before any attention happens, each word gets tagged with "I'm word #1", "I'm word #2", etc.</p>
+          <ul>
+            <li><strong style="color:var(--text)">Original paper:</strong> used fixed wave patterns (sine and cosine functions) at different frequencies</li>
+            <li><strong style="color:var(--text)">Modern models:</strong> use fixed mathematical rotations (RoPE) that encode relative distance between words, not just absolute position</li>
+          </ul>
+        </div>
+        <p style="margin-top: 1rem; font-size: 0.92rem;">
+          The key idea: the model doesn't "see" word order naturally, so we have to inject it as data.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 10: SECTION -- TRANSFORMER BLOCK ═══════════════ -->
+  <div class="slide section-slide" data-slide="9">
+    <span class="mountain-icon">&blacktriangle; &blacktriangle; &blacktriangle;</span>
+    <span class="section-sub">Core Concept 3</span>
+    <h2>The <em>Transformer Block</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 11: BLOCK ARCHITECTURE ═══════════════ -->
+  <div class="slide" data-slide="10">
+    <span class="slide-number">04 / The Block</span>
+    <h2>Four layers, <em>repeated</em></h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">
+          A transformer isn't one giant structure. It's the same small block <strong>stacked many times</strong>. GPT-3 stacks 96 blocks. Each block has four components:
+        </p>
+        <div class="block-diagram">
+          <div class="block-layer attn">
+            <span class="bl-num">1</span>
+            <span class="bl-name">Multi-Head Attention</span>
+            <span class="bl-desc">Gather info</span>
+          </div>
+          <div class="block-plus">+ input (residual connection)</div>
+          <div class="block-layer norm">
+            <span class="bl-num">2</span>
+            <span class="bl-name">Layer Normalization</span>
+            <span class="bl-desc">Stabilize values</span>
+          </div>
+          <div class="block-arrow">&darr;</div>
+          <div class="block-layer ff">
+            <span class="bl-num">3</span>
+            <span class="bl-name">Feed-Forward Network</span>
+            <span class="bl-desc">Process info</span>
+          </div>
+          <div class="block-plus">+ input (residual connection)</div>
+          <div class="block-layer norm">
+            <span class="bl-num">4</span>
+            <span class="bl-name">Layer Normalization</span>
+            <span class="bl-desc">Stabilize values</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card accent" style="margin-bottom: 1rem;">
+          <h3>Attention</h3>
+          <p>Each word gathers relevant information from all the other words. This is where relationships between words are captured.</p>
+        </div>
+        <div class="card blue" style="margin-bottom: 1rem;">
+          <h3>Layer Normalization</h3>
+          <p>Rescales the numbers so they don't grow too large or too small as they pass through layers. Without this, deep networks become unstable.</p>
+        </div>
+        <div class="card green" style="margin-bottom: 1rem;">
+          <h3>Feed-Forward Network</h3>
+          <p>Two linear layers with an activation in between (like the ReLU from Episode 1). Each word is processed individually -- this is where the model "thinks" about what it gathered.</p>
+        </div>
+        <div class="card purple">
+          <h3>Residual Connections</h3>
+          <p>The "+" adds the block's input back to its output. This creates a shortcut so information can skip layers. Without it, very deep networks can't learn -- the signal degrades as it passes through dozens of layers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 12: FEED-FORWARD DEEP DIVE ═══════════════ -->
+  <div class="slide" data-slide="11">
+    <span class="slide-number">04 / The Block</span>
+    <h2>The <em>feed-forward</em> network</h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">
+          After attention gathers context from other words, each word passes through the feed-forward network <strong>independently</strong>. No word-to-word interaction here -- each word is processed on its own.
+        </p>
+        <p style="margin-bottom: 1.5rem;">
+          It has three steps:
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem;">
+          <div style="background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 0.9rem 1.2rem;">
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--green); font-weight: 600;">Expand</span>
+            <span style="font-size: 0.9rem; color: var(--text-dim);"> -- Linear layer grows the vector 4x wider</span>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem;">768 dimensions &rarr; 3,072 dimensions</div>
+          </div>
+          <div style="text-align: center; color: var(--text-dim);">&darr;</div>
+          <div style="background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 0.9rem 1.2rem;">
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); font-weight: 600;">Activate</span>
+            <span style="font-size: 0.9rem; color: var(--text-dim);"> -- Apply activation function (ReLU or GELU)</span>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem;">Decides which of the 3,072 signals to keep vs. zero out</div>
+          </div>
+          <div style="text-align: center; color: var(--text-dim);">&darr;</div>
+          <div style="background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--blue); border-radius: 8px; padding: 0.9rem 1.2rem;">
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--blue); font-weight: 600;">Contract</span>
+            <span style="font-size: 0.9rem; color: var(--text-dim);"> -- Linear layer compresses back to original size</span>
+            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem;">3,072 dimensions &rarr; 768 dimensions</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card green" style="margin-bottom: 1rem;">
+          <h3>Why expand then contract?</h3>
+          <p>The expansion creates a much larger "workspace" where the model can represent complex patterns. The activation then selectively keeps only the signals that matter. The contraction compresses this back down. It's like spreading out puzzle pieces on a big table to find what you need, then packing the answer back into a small box.</p>
+        </div>
+        <div class="card accent" style="margin-bottom: 1rem;">
+          <h3>What does it actually learn?</h3>
+          <p>Research suggests the feed-forward layers act as a <strong>knowledge store</strong>. Individual neurons activate for specific concepts -- one might fire for "capital cities," another for "past tense verbs." Attention finds the relevant context; feed-forward retrieves and processes the knowledge.</p>
+        </div>
+        <div class="card purple">
+          <h3>Why independent per word?</h3>
+          <p>Attention already handled the word-to-word relationships. The feed-forward step is each word individually "digesting" what it learned. Think of it as: attention is the group discussion, feed-forward is each person thinking quietly about what was said.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 13: SECTION -- ENCODER VS DECODER ═══════════════ -->
+  <div class="slide section-slide" data-slide="12">
+    <span class="mountain-icon">&blacktriangle; &blacktriangle; &blacktriangle;</span>
+    <span class="section-sub">Core Concept 4</span>
+    <h2><em>Encoder</em> vs <em>Decoder</em></h2>
+  </div>
+
+  <!-- ═══════════════ SLIDE 14: THREE ARCHITECTURES ═══════════════ -->
+  <div class="slide" data-slide="13">
+    <span class="slide-number">05 / Architecture</span>
+    <h2>Three ways to <em>use</em> a transformer</h2>
+    <div class="arch-grid">
+      <div class="arch-box enc">
+        <div class="arch-name">Encoder</div>
+        <div class="arch-type">Bidirectional</div>
+        <p class="arch-examples">Each word sees <strong>all</strong> other words -- both left and right. Good for understanding input.</p>
+        <p class="arch-examples" style="margin-top: 0.6rem; color: var(--blue);"><strong>BERT, RoBERTa</strong></p>
+        <p class="arch-examples" style="margin-top: 0.4rem;">Used for: classification, search, entity extraction</p>
+      </div>
+      <div class="arch-box dec">
+        <div class="arch-name">Decoder</div>
+        <div class="arch-type">Causal / Left-to-right</div>
+        <p class="arch-examples">Each word can only see words <strong>before it</strong> -- never future words. Good for generating text.</p>
+        <p class="arch-examples" style="margin-top: 0.6rem; color: var(--accent);"><strong>GPT, Claude, Llama</strong></p>
+        <p class="arch-examples" style="margin-top: 0.4rem;">Used for: text generation, chat, code</p>
+      </div>
+      <div class="arch-box both">
+        <div class="arch-name">Encoder-Decoder</div>
+        <div class="arch-type">Both</div>
+        <p class="arch-examples">Encoder reads the full input, decoder generates the output one token at a time.</p>
+        <p class="arch-examples" style="margin-top: 0.6rem; color: var(--purple);"><strong>T5, original Transformer</strong></p>
+        <p class="arch-examples" style="margin-top: 0.4rem;">Used for: translation, summarization</p>
+      </div>
+    </div>
+    <div class="analogy">
+      <p>Encoder = reading comprehension (understand the whole text). Decoder = writing (produce text word by word, never peeking ahead). Encoder-Decoder = translation (read the full source, then write the translation).</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 15: CAUSAL MASKING ═══════════════ -->
+  <div class="slide" data-slide="14">
+    <span class="slide-number">05 / Architecture</span>
+    <h2>Causal <em>masking</em></h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">
+          In a decoder, when the model is processing word 3, it's <strong>not allowed to look at words 4 and 5</strong>. This is enforced with a <strong>mask</strong> -- a grid that blocks certain attention connections.
+        </p>
+        <p style="margin-bottom: 1.5rem;">
+          Why? Because during text generation, future words don't exist yet. If the model could see them during training, it would be cheating -- and would fail at generation time when those words aren't there.
+        </p>
+        <p>
+          The mask is triangular: word 1 sees only itself, word 2 sees words 1-2, word 3 sees words 1-3, and so on. Each position can only attend to itself and everything before it.
+        </p>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <p style="font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.5rem; font-family: var(--font-mono);">Can word (row) see word (column)?</p>
+        <div class="mask-header">
+          <span>The</span><span>cat</span><span>sat</span><span>on</span><span>the</span>
+        </div>
+        <div class="mask-rows">
+          <div class="mask-row-labels">
+            <span>The</span><span>cat</span><span>sat</span><span>on</span><span>the</span>
+          </div>
+          <div class="mask-grid">
+            <div class="mask-cell can-see">yes</div><div class="mask-cell blocked">--</div><div class="mask-cell blocked">--</div><div class="mask-cell blocked">--</div><div class="mask-cell blocked">--</div>
+            <div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell blocked">--</div><div class="mask-cell blocked">--</div><div class="mask-cell blocked">--</div>
+            <div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell blocked">--</div><div class="mask-cell blocked">--</div>
+            <div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell blocked">--</div>
+            <div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div><div class="mask-cell can-see">yes</div>
+          </div>
+        </div>
+        <div class="mask-label">Green = can attend &nbsp; | &nbsp; Blocked = masked out</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 16: MODERN LLMS ═══════════════ -->
+  <div class="slide" data-slide="15">
+    <span class="slide-number">05 / Architecture</span>
+    <h2>Modern LLMs are <em>decoder-only</em></h2>
+    <div class="two-col">
+      <div>
+        <p class="lead" style="margin-bottom: 1.5rem;">
+          GPT, Claude, Llama, Mistral -- every major large language model today uses the <strong>decoder-only</strong> architecture.
+        </p>
+        <p style="margin-bottom: 1.5rem;">
+          They generate text <strong>one token at a time</strong>. A token is a piece of a word -- roughly 3-4 characters. The model predicts the most likely next token, appends it, then predicts the next, and repeats.
+        </p>
+        <p>
+          This is called <strong>autoregressive</strong> generation -- each output becomes part of the input for the next step. It's why you see ChatGPT "typing" word by word.
+        </p>
+      </div>
+      <div>
+        <p style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.5rem;">Generating: "The price of Bitcoin"</p>
+        <div class="gen-steps">
+          <div class="gen-row">
+            <span class="gen-label">step 1</span>
+            <span class="gen-token existing">The</span>
+            <span class="gen-token new">price</span>
+            <span class="gen-token cursor">?</span>
+          </div>
+          <div class="gen-row">
+            <span class="gen-label">step 2</span>
+            <span class="gen-token existing">The</span>
+            <span class="gen-token existing">price</span>
+            <span class="gen-token new">of</span>
+            <span class="gen-token cursor">?</span>
+          </div>
+          <div class="gen-row">
+            <span class="gen-label">step 3</span>
+            <span class="gen-token existing">The</span>
+            <span class="gen-token existing">price</span>
+            <span class="gen-token existing">of</span>
+            <span class="gen-token new">Bitcoin</span>
+            <span class="gen-token cursor">?</span>
+          </div>
+        </div>
+        <p style="font-size: 0.9rem; margin-top: 1rem;">
+          At each step, the model sees <strong>everything generated so far</strong> (but nothing ahead) and predicts the next token. The causal mask enforces this.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 17: PUTTING IT TOGETHER ═══════════════ -->
+  <div class="slide" data-slide="16">
+    <span class="slide-number">06 / Full Picture</span>
+    <h2>The <em>full</em> transformer</h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">Here's how all the pieces connect, from raw text to prediction:</p>
+        <ul class="hl-list">
+          <li>
+            <span class="bullet" style="color: var(--yellow);">1</span>
+            <p><strong>Tokenize</strong> -- split text into tokens (sub-word pieces)</p>
+          </li>
+          <li>
+            <span class="bullet" style="color: var(--yellow);">2</span>
+            <p><strong>Embed</strong> -- convert each token into a vector of numbers (its "meaning" in number form)</p>
+          </li>
+          <li>
+            <span class="bullet" style="color: var(--purple);">3</span>
+            <p><strong>Add positions</strong> -- mix in positional encoding so the model knows word order</p>
+          </li>
+          <li>
+            <span class="bullet" style="color: var(--accent);">4</span>
+            <p><strong>Transformer blocks</strong> -- pass through N stacked blocks (attention + feed-forward), each one refining the representation</p>
+          </li>
+          <li>
+            <span class="bullet" style="color: var(--green);">5</span>
+            <p><strong>Predict</strong> -- project the final representation to a score for every token in the vocabulary. The highest score is the predicted next token.</p>
+          </li>
+        </ul>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.6rem; padding-top: 0.5rem;">
+        <div style="background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--yellow); border-radius: 8px; padding: 0.8rem 1.2rem;">
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--yellow);">Input text</span>
+          <span style="font-size: 0.85rem; color: var(--text-dim);"> "The price of"</span>
+        </div>
+        <div style="text-align: center; color: var(--text-dim);">&darr;</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--yellow); border-radius: 8px; padding: 0.8rem 1.2rem;">
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--yellow);">Token IDs</span>
+          <span style="font-size: 0.85rem; color: var(--text-dim);"> [464, 3018, 286]</span>
+        </div>
+        <div style="text-align: center; color: var(--text-dim);">&darr;</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--purple); border-radius: 8px; padding: 0.8rem 1.2rem;">
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--purple);">Embeddings + Position</span>
+          <span style="font-size: 0.85rem; color: var(--text-dim);"> 3 vectors of numbers</span>
+        </div>
+        <div style="text-align: center; color: var(--text-dim);">&darr;</div>
+        <div style="background: var(--surface); border: 1px solid var(--accent); border-left: 3px solid var(--accent); border-radius: 8px; padding: 0.8rem 1.2rem;">
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">Transformer Block x N</span>
+          <span style="font-size: 0.85rem; color: var(--text-dim);"> attention + feed-forward</span>
+        </div>
+        <div style="text-align: center; color: var(--text-dim);">&darr;</div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--green); border-radius: 8px; padding: 0.8rem 1.2rem;">
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--green);">Prediction</span>
+          <span style="font-size: 0.85rem; color: var(--text-dim);"> next token: "Bitcoin" (72% likely)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 18: RECAP ═══════════════ -->
+  <div class="slide" data-slide="17">
+    <span class="slide-number">Recap</span>
+    <h2>Five things to <em>remember</em></h2>
+    <div style="max-width: 640px; margin-top: 0.5rem;">
+      <ul class="hl-list">
+        <li>
+          <span class="bullet"><span class="dot accent"></span>01</span>
+          <p><strong>Attention</strong> lets every word look at every other word and decide what's relevant. It uses query, key, value to find and retrieve the right information.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot blue"></span>02</span>
+          <p><strong>Multi-head attention</strong> runs multiple attention operations in parallel, each learning a different type of relationship between words.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot purple"></span>03</span>
+          <p><strong>Positional encoding</strong> injects word order into the model, because attention alone has no concept of sequence.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot green"></span>04</span>
+          <p><strong>The transformer block</strong> is attention + feed-forward + residual connections + normalization, stacked many times to build depth.</p>
+        </li>
+        <li>
+          <span class="bullet"><span class="dot yellow"></span>05</span>
+          <p><strong>Modern LLMs are decoder-only</strong> -- they generate text one token at a time, using a causal mask to prevent looking at future tokens.</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── Progress Bar ── -->
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- ── Navigation ── -->
+<div class="slide-counter"><span id="currentSlide">01</span> / <span id="totalSlides">18</span></div>
+<div class="nav">
+  <button class="nav-btn" onclick="navigate(-1)" aria-label="Previous slide">&larr;</button>
+  <button class="nav-btn" onclick="navigate(1)" aria-label="Next slide">&rarr;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  function showSlide(index) {
+    slides.forEach(s => s.classList.remove('active'));
+    slides[index].classList.add('active');
+    document.getElementById('currentSlide').textContent = String(index + 1).padStart(2, '0');
+    document.getElementById('totalSlides').textContent = String(total).padStart(2, '0');
+    document.getElementById('progressBar').style.width = ((index + 1) / total * 100) + '%';
+  }
+
+  function navigate(dir) {
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    showSlide(current);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); navigate(-1); }
+    if (e.key === 'Home') { e.preventDefault(); current = 0; showSlide(0); }
+    if (e.key === 'End') { e.preventDefault(); current = total - 1; showSlide(current); }
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+
+  showSlide(0);
+</script>
+
+</body>
+</html>

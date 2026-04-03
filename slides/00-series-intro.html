@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Engineering Video Series — Intro</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Instrument+Serif:ital@0;1&family=Satoshi:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0c;
+    --surface: #121215;
+    --surface-2: #1a1a1f;
+    --border: #2a2a30;
+    --text: #e8e6e3;
+    --text-dim: #8a8a95;
+    --accent: #ff6b35;
+    --accent-glow: #ff6b3522;
+    --blue: #4ea8de;
+    --green: #66d9a0;
+    --purple: #b388ff;
+    --yellow: #ffd166;
+    --red: #ff6b6b;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Satoshi', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { font-size: 18px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .deck { position: relative; width: 100vw; height: 100vh; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5vh 8vw;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateY(12px);
+    will-change: opacity, transform;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 20%, #ff6b3506 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 80%, #4ea8de04 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .grid-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  /* ── Typography ── */
+  .slide-number {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    line-height: 1.05;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 em { color: var(--accent); font-style: italic; }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 1.8rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 em { color: var(--accent); font-style: italic; }
+
+  h3 {
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+  }
+
+  p, li {
+    font-size: 1.1rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+    max-width: 52ch;
+  }
+
+  p strong, li strong { color: var(--text); font-weight: 600; }
+
+  .lead {
+    font-size: 1.35rem;
+    color: var(--text);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 48ch;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--surface-2);
+    padding: 0.15em 0.45em;
+    border-radius: 4px;
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  /* ── Title Slide ── */
+  .title-slide {
+    justify-content: flex-end;
+    padding-bottom: 12vh;
+  }
+
+  .title-slide h1 { font-size: 5.5rem; margin-bottom: 0.8rem; }
+
+  .title-slide .subtitle {
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    color: var(--text-dim);
+    font-weight: 300;
+    max-width: 42ch;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+  }
+
+  .title-slide .tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+  }
+
+  .title-glow {
+    position: absolute;
+    top: 15%;
+    right: 8%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  /* ── Section dividers ── */
+  .section-slide {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-slide h2 { font-size: 3.8rem; margin-bottom: 0.5rem; }
+
+  .section-slide .section-sub {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .mountain-icon {
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+    display: block;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    letter-spacing: 0.3em;
+  }
+
+  /* ── Layouts ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+  }
+
+  .card.accent::before { background: var(--accent); }
+  .card.blue::before { background: var(--blue); }
+  .card.green::before { background: var(--green); }
+  .card.purple::before { background: var(--purple); }
+  .card.yellow::before { background: var(--yellow); }
+
+  .card.accent h3 { color: var(--accent); }
+  .card.blue h3 { color: var(--blue); }
+  .card.green h3 { color: var(--green); }
+  .card.purple h3 { color: var(--purple); }
+  .card.yellow h3 { color: var(--yellow); }
+
+  .card h3 { font-size: 0.85rem; margin-bottom: 0.6rem; letter-spacing: 0.1em; }
+  .card p, .card li { font-size: 1rem; line-height: 1.55; }
+  .card ul { list-style: none; padding: 0; }
+  .card li { padding: 0.3rem 0; }
+  .card li::before { content: '→'; margin-right: 0.6rem; opacity: 0.4; }
+
+  /* ── Format Visual ── */
+  .format-split {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+    align-items: stretch;
+    margin: 1rem 0;
+  }
+
+  .format-block {
+    padding: 2.5rem;
+    position: relative;
+  }
+
+  .format-block h3 {
+    font-size: 0.8rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .format-block .format-title {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 400;
+    margin-bottom: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .format-block .format-time {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .format-block p { font-size: 1rem; }
+
+  .format-knowledge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px 0 0 12px;
+    border-right: none;
+  }
+
+  .format-knowledge h3 { color: var(--blue); }
+  .format-knowledge .format-title { color: var(--blue); }
+  .format-knowledge { border-bottom: 3px solid var(--blue); }
+
+  .format-work {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0 12px 12px 0;
+    border-left: none;
+  }
+
+  .format-work h3 { color: var(--green); }
+  .format-work .format-title { color: var(--green); }
+  .format-work { border-bottom: 3px solid var(--green); }
+
+  .format-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    color: var(--text-dim);
+  }
+
+  /* ── Episode Grid ── */
+  .ep-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.8rem;
+    margin: 0.5rem 0;
+  }
+
+  .ep-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .ep-card .ep-num {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+
+  .ep-card .ep-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+  }
+
+  .ep-card .ep-project {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .ep-card.foundation { border-bottom: 2px solid var(--blue); }
+  .ep-card.foundation .ep-num { color: var(--blue); }
+  .ep-card.using { border-bottom: 2px solid var(--green); }
+  .ep-card.using .ep-num { color: var(--green); }
+  .ep-card.custom { border-bottom: 2px solid var(--purple); }
+  .ep-card.custom .ep-num { color: var(--purple); }
+  .ep-card.measure { border-bottom: 2px solid var(--yellow); }
+  .ep-card.measure .ep-num { color: var(--yellow); }
+  .ep-card.scale { border-bottom: 2px solid var(--accent); }
+  .ep-card.scale .ep-num { color: var(--accent); }
+  .ep-card.advanced { border-bottom: 2px solid var(--red); }
+  .ep-card.advanced .ep-num { color: var(--red); }
+
+  /* ── Legend row ── */
+  .legend {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.2rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .legend-dot.blue { background: var(--blue); }
+  .legend-dot.green { background: var(--green); }
+  .legend-dot.purple { background: var(--purple); }
+  .legend-dot.yellow { background: var(--yellow); }
+  .legend-dot.accent { background: var(--accent); }
+  .legend-dot.red { background: var(--red); }
+
+  /* ── Principle blocks ── */
+  .principles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: 0.5rem;
+  }
+
+  .principle {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.8rem 2rem;
+    position: relative;
+  }
+
+  .principle .p-num {
+    font-family: var(--font-mono);
+    font-size: 2.5rem;
+    font-weight: 700;
+    opacity: 0.08;
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+  }
+
+  .principle .p-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .principle p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .principle.p-accent { border-left: 3px solid var(--accent); }
+  .principle.p-accent .p-title { color: var(--accent); }
+  .principle.p-blue { border-left: 3px solid var(--blue); }
+  .principle.p-blue .p-title { color: var(--blue); }
+  .principle.p-green { border-left: 3px solid var(--green); }
+  .principle.p-green .p-title { color: var(--green); }
+  .principle.p-purple { border-left: 3px solid var(--purple); }
+  .principle.p-purple .p-title { color: var(--purple); }
+
+  /* ── "Not this / This" compare ── */
+  .contrast {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin: 1.5rem 0;
+    max-width: 700px;
+  }
+
+  .contrast-box {
+    padding: 1.5rem 1.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .contrast-box.no {
+    background: #1a1215;
+    border-color: #3a2028;
+  }
+
+  .contrast-box.no .contrast-label { color: var(--red); }
+  .contrast-box.no p { color: #8a7078; }
+
+  .contrast-box.yes {
+    background: #121a15;
+    border-color: #203a28;
+  }
+
+  .contrast-box.yes .contrast-label { color: var(--green); }
+
+  .contrast-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    font-weight: 500;
+  }
+
+  .contrast-box p {
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+
+  /* ── Highlight list ── */
+  .hl-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .hl-list li {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .hl-list li:last-child { border-bottom: none; }
+
+  .hl-list .bullet {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  /* ── Progress & Nav ── */
+  .progress {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--surface-2);
+    z-index: 100;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 2rem;
+    display: flex;
+    gap: 0.8rem;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+  }
+
+  .nav-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 1.8rem;
+    left: 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    z-index: 100;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- ═══════════════ SLIDE 1: TITLE ═══════════════ -->
+  <div class="slide title-slide grid-bg active" data-slide="0">
+    <div class="title-glow"></div>
+    <span class="tag">12 Episodes — Series Overview</span>
+    <h1>ML Engineering<br><em>Video Series</em></h1>
+    <p class="subtitle">Learn to build ML systems — not by memorizing code, but by understanding the concepts well enough to direct AI tools to do it for you.</p>
+  </div>
+
+  <!-- ═══════════════ SLIDE 2: THE ANGLE ═══════════════ -->
+  <div class="slide" data-slide="1">
+    <span class="slide-number">The Angle</span>
+    <h2>This is <em>not</em> a coding tutorial</h2>
+    <p class="lead" style="margin-bottom: 2rem;">
+      AI tools like Claude, Codex, and Cursor can write the boilerplate. What they can't do is <strong>decide what to build</strong>, <strong>debug why it's broken</strong>, or <strong>know which approach fits your problem</strong>.
+    </p>
+    <div class="contrast">
+      <div class="contrast-box no">
+        <div class="contrast-label">Not this</div>
+        <p>"Here's how to write a for loop in Python"</p>
+      </div>
+      <div class="contrast-box yes">
+        <div class="contrast-label">This</div>
+        <p>"Here's what you need to understand to direct Claude to build ML systems"</p>
+      </div>
+    </div>
+    <p style="margin-top: 1.5rem;">We focus on the skills AI can't replace: <strong>systems understanding</strong>, <strong>debugging intuition</strong>, and <strong>domain expertise</strong>.</p>
+  </div>
+
+  <!-- ═══════════════ SLIDE 3: THE FORMAT ═══════════════ -->
+  <div class="slide" data-slide="2">
+    <span class="slide-number">The Format</span>
+    <h2>Every episode, <em>two parts</em></h2>
+    <div class="format-split">
+      <div class="format-block format-knowledge">
+        <h3>Part One</h3>
+        <div class="format-title">The Knowledge</div>
+        <div class="format-time">5–10 minutes</div>
+        <p><strong>Concept explanation and intuition.</strong> What is this thing, why does it exist, when would you use it, and what are the mental models that make it click.</p>
+        <p style="margin-top: 0.8rem;">No code in this section — just understanding.</p>
+      </div>
+      <div class="format-divider">+</div>
+      <div class="format-block format-work">
+        <h3>Part Two</h3>
+        <div class="format-title">The Work</div>
+        <div class="format-time">10–15 minutes</div>
+        <p><strong>Build something real.</strong> Not a toy example — an actual useful project that applies the concepts. You follow along and see the process, not just the finished result.</p>
+        <p style="margin-top: 0.8rem;">This is where it becomes tangible.</p>
+      </div>
+    </div>
+    <p style="margin-top: 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim); letter-spacing: 0.05em;">Target length: 15–25 minutes per episode</p>
+  </div>
+
+  <!-- ═══════════════ SLIDE 4: KNOWLEDGE DEEP DIVE ═══════════════ -->
+  <div class="slide" data-slide="3">
+    <span class="slide-number">The Format</span>
+    <h2><em>The Knowledge</em> — what it covers</h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">Each Knowledge section is built to give you a durable mental model — something that stays useful even as tools and libraries change.</p>
+        <ul class="hl-list">
+          <li>
+            <span class="bullet">01</span>
+            <p><strong>What it is</strong> — the concept in plain language, no jargon walls</p>
+          </li>
+          <li>
+            <span class="bullet">02</span>
+            <p><strong>Why it exists</strong> — the problem it solves, and what came before it</p>
+          </li>
+          <li>
+            <span class="bullet">03</span>
+            <p><strong>How it works</strong> — the core mechanism, with intuition over formulas</p>
+          </li>
+          <li>
+            <span class="bullet">04</span>
+            <p><strong>When to use it</strong> — practical decision-making, tradeoffs, and gotchas</p>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <div class="card blue" style="margin-bottom: 1rem;">
+          <h3>What you won't see</h3>
+          <ul>
+            <li>Walls of math notation</li>
+            <li>Line-by-line code walkthroughs</li>
+            <li>Theory disconnected from practice</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <h3>What you will see</h3>
+          <ul>
+            <li>Analogies that make concepts stick</li>
+            <li>Visuals and diagrams</li>
+            <li>Real-world context for every idea</li>
+            <li>The "why should I care" for each concept</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 5: WORK DEEP DIVE ═══════════════ -->
+  <div class="slide" data-slide="4">
+    <span class="slide-number">The Format</span>
+    <h2><em>The Work</em> — what you'll build</h2>
+    <div class="two-col">
+      <div>
+        <p style="margin-bottom: 1.5rem;">Every episode has a hands-on project that applies the concepts to a real problem — not contrived exercises, but tools and systems you'd actually want to use.</p>
+        <p style="margin-bottom: 1.5rem;">Projects are grounded in real domains:</p>
+        <div class="card accent" style="margin-bottom: 1rem;">
+          <h3>Project Domains</h3>
+          <ul>
+            <li><strong style="color:var(--text)">Prediction markets</strong> — Kalshi, Trump speeches, sentiment</li>
+            <li><strong style="color:var(--text)">Crypto</strong> — Solana, Pokemon card perp dex, market data</li>
+            <li><strong style="color:var(--text)">Game AI</strong> — 4X NFT strategy game, reinforcement learning</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card purple">
+          <h3>How Work sections are structured</h3>
+          <ul>
+            <li><strong style="color:var(--text)">Step-by-step</strong> — build incrementally, not all at once</li>
+            <li><strong style="color:var(--text)">Show the process</strong> — including mistakes, debugging, and decisions</li>
+            <li><strong style="color:var(--text)">Use AI tools</strong> — demonstrate working with Claude/Copilot naturally</li>
+            <li><strong style="color:var(--text)">End with something real</strong> — a working model, tool, or system</li>
+          </ul>
+        </div>
+        <p style="margin-top: 1.2rem;">
+          Projects build on each other — data from Episode 5 gets reused in 6, the model from 5–6 gets improved in 7. By the end, you've built a full ML pipeline.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 6: EPISODE MAP ═══════════════ -->
+  <div class="slide" data-slide="5">
+    <span class="slide-number">The Roadmap</span>
+    <h2>12 episodes, <em>one arc</em></h2>
+    <div class="ep-grid">
+      <div class="ep-card foundation">
+        <div class="ep-num">01</div>
+        <div class="ep-title">PyTorch</div>
+        <div class="ep-project">Build a price predictor from scratch</div>
+      </div>
+      <div class="ep-card foundation">
+        <div class="ep-num">02</div>
+        <div class="ep-title">Transformers</div>
+        <div class="ep-project">Build a mini-GPT</div>
+      </div>
+      <div class="ep-card using">
+        <div class="ep-num">03</div>
+        <div class="ep-title">Hugging Face</div>
+        <div class="ep-project">Model comparison tool</div>
+      </div>
+      <div class="ep-card using">
+        <div class="ep-num">04</div>
+        <div class="ep-title">Embeddings</div>
+        <div class="ep-project">Searchable speech database</div>
+      </div>
+      <div class="ep-card custom">
+        <div class="ep-num">05</div>
+        <div class="ep-title">Fine-tuning</div>
+        <div class="ep-project">Domain-specific assistant</div>
+      </div>
+      <div class="ep-card custom">
+        <div class="ep-num">06</div>
+        <div class="ep-title">LoRA / QLoRA</div>
+        <div class="ep-project">7B model on consumer GPU</div>
+      </div>
+      <div class="ep-card custom">
+        <div class="ep-num">07</div>
+        <div class="ep-title">DPO</div>
+        <div class="ep-project">Align your fine-tuned model</div>
+      </div>
+      <div class="ep-card measure">
+        <div class="ep-num">08</div>
+        <div class="ep-title">Evaluation</div>
+        <div class="ep-project">Domain evaluation suite</div>
+      </div>
+      <div class="ep-card scale">
+        <div class="ep-num">09</div>
+        <div class="ep-title">GPU Optimization</div>
+        <div class="ep-project">2x training throughput</div>
+      </div>
+      <div class="ep-card scale">
+        <div class="ep-num">10</div>
+        <div class="ep-title">Distributed Training</div>
+        <div class="ep-project">Scale beyond one GPU</div>
+      </div>
+      <div class="ep-card advanced">
+        <div class="ep-num">11</div>
+        <div class="ep-title">Reinforcement Learning</div>
+        <div class="ep-project">Game AI agent</div>
+      </div>
+      <div class="ep-card advanced">
+        <div class="ep-num">12</div>
+        <div class="ep-title">Triton & Kernels</div>
+        <div class="ep-project">Understand ML infrastructure</div>
+      </div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot blue"></div>Foundations</div>
+      <div class="legend-item"><div class="legend-dot green"></div>Using Models</div>
+      <div class="legend-item"><div class="legend-dot purple"></div>Customizing</div>
+      <div class="legend-item"><div class="legend-dot yellow"></div>Measuring</div>
+      <div class="legend-item"><div class="legend-dot accent"></div>Scaling</div>
+      <div class="legend-item"><div class="legend-dot red"></div>Advanced</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 7: PRINCIPLES ═══════════════ -->
+  <div class="slide" data-slide="6">
+    <span class="slide-number">Philosophy</span>
+    <h2>Four <em>principles</em></h2>
+    <div class="principles">
+      <div class="principle p-accent">
+        <div class="p-num">01</div>
+        <div class="p-title">Concepts over code</div>
+        <p>Understand what's happening under the hood. AI writes the boilerplate — you need to know what to ask for and whether the output makes sense.</p>
+      </div>
+      <div class="principle p-blue">
+        <div class="p-num">02</div>
+        <div class="p-title">Real projects</div>
+        <p>Not toy examples. Every episode builds something you'd actually use — a price predictor, a search engine, a game AI. Grounded in crypto, trading, and gaming domains.</p>
+      </div>
+      <div class="principle p-green">
+        <div class="p-num">03</div>
+        <div class="p-title">Tutorial style</div>
+        <p>You follow along and see the full process — including the debugging, the decisions, and the dead ends. Not line-by-line dictation, but a realistic workflow.</p>
+      </div>
+      <div class="principle p-purple">
+        <div class="p-num">04</div>
+        <div class="p-title">AI-resistant skills</div>
+        <p>We focus on what AI tools can't do for you: systems thinking, debugging intuition, architecture decisions, and domain expertise. The stuff that makes you an engineer, not a typist.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 8: WHO THIS IS FOR ═══════════════ -->
+  <div class="slide" data-slide="7">
+    <span class="slide-number">Audience</span>
+    <h2>Who this is <em>for</em></h2>
+    <div class="two-col" style="align-items: center;">
+      <div>
+        <ul class="hl-list">
+          <li>
+            <span class="bullet">→</span>
+            <p><strong>Developers</strong> who want to become ML engineers — you can code, now you want to understand the ML side</p>
+          </li>
+          <li>
+            <span class="bullet">→</span>
+            <p><strong>Builders using AI coding tools</strong> — Claude, Codex, Cursor — who want to give better instructions and catch mistakes</p>
+          </li>
+          <li>
+            <span class="bullet">→</span>
+            <p><strong>People who learn by building</strong> — not by watching lectures or reading textbooks</p>
+          </li>
+        </ul>
+      </div>
+      <div>
+        <div class="card yellow">
+          <h3>Assumes</h3>
+          <ul>
+            <li>You can write code (Python preferred, any language fine)</li>
+            <li>You don't need ML explained from zero — we start at PyTorch, not linear algebra</li>
+            <li>You're willing to get your hands dirty with real projects</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ SLIDE 9: LET'S GO ═══════════════ -->
+  <div class="slide section-slide grid-bg" data-slide="8">
+    <div class="title-glow" style="top:30%; right:15%;"></div>
+    <span class="mountain-icon">▲ ▲ ▲</span>
+    <span class="section-sub">12 episodes — let's go</span>
+    <h2 style="font-size: 4.5rem;">Start with <em>PyTorch</em></h2>
+  </div>
+
+</div>
+
+<!-- ── Progress Bar ── -->
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+
+<!-- ── Navigation ── -->
+<div class="slide-counter"><span id="currentSlide">01</span> / <span id="totalSlides">09</span></div>
+<div class="nav">
+  <button class="nav-btn" onclick="navigate(-1)" aria-label="Previous slide">←</button>
+  <button class="nav-btn" onclick="navigate(1)" aria-label="Next slide">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let current = 0;
+
+  function showSlide(index) {
+    slides.forEach(s => s.classList.remove('active'));
+    slides[index].classList.add('active');
+    document.getElementById('currentSlide').textContent = String(index + 1).padStart(2, '0');
+    document.getElementById('totalSlides').textContent = String(total).padStart(2, '0');
+    document.getElementById('progressBar').style.width = ((index + 1) / total * 100) + '%';
+  }
+
+  function navigate(dir) {
+    current = Math.max(0, Math.min(total - 1, current + dir));
+    showSlide(current);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); navigate(-1); }
+    if (e.key === 'Home') { e.preventDefault(); current = 0; showSlide(0); }
+    if (e.key === 'End') { e.preventDefault(); current = total - 1; showSlide(current); }
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) navigate(diff > 0 ? 1 : -1);
+  });
+
+  showSlide(0);
+</script>
+
+</body>
+</html>
